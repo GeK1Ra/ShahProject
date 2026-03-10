@@ -18,21 +18,24 @@ Postman
 
 # Project Structure
 src
-└─ main
-├─ java/com/shahsecurity/securitysystem
-│ ├─ controller
-│ ├─ dto
-│ │ ├─ request
-│ │ └─ response
-│ ├─ exception
-│ ├─ mapper
-│ ├─ model
-│ ├─ repository
-│ ├─ service
-│ ├─ spec
-│ └─ ShahsecuritySystemApplication.java
-└─ resources
-└─ application.properties
+└── main
+    ├── java
+    │   └── com
+    │       └── shahsecurity
+    │           └── securitysystem
+    │               ├── controller
+    │               ├── dto
+    │               │   ├── request
+    │               │   └── response
+    │               ├── exception
+    │               ├── mapper
+    │               ├── model
+    │               ├── repository
+    │               ├── service
+    │               ├── spec
+    │               └── ShahsecuritySystemApplication.java
+    └── resources
+        └── application.properties
 ---
 
 # Features
