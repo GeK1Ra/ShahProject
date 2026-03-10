@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ShahSecurity — User</title>
+    <style>
+        :root {
+            --bg: #0b1220;
+            --line: rgba(255, 255, 255, .08);
+            --text: #e8eefc;
+            --muted: rgba(232, 238, 252, .7);
+            --shadow: 0 20px 60px rgba(0, 0, 0, .45);
+            --radius: 18px;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background:
+                radial-gradient(1200px 600px at 50% 15%, rgba(59, 130, 246, .18), transparent 60%),
+                radial-gradient(900px 500px at 20% 70%, rgba(34, 197, 94, .10), transparent 60%),
+                radial-gradient(900px 500px at 80% 70%, rgba(239, 68, 68, .10), transparent 60%),
+                var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 1100px;
+            margin: 36px auto;
+            padding: 0 18px 60px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .brand {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .brand b {
+            font-size: 18px;
+        }
+
+        .brand span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .right {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .03);
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .btn {
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, .04);
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 800;
+            transition: .15s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            border-color: rgba(255, 255, 255, .18);
+        }
+
+        .btn.primary {
+            background: rgba(59, 130, 246, .14);
+        }
+
+        .btn.danger {
+            background: rgba(239, 68, 68, .14);
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 12px 0 18px;
+        }
+
+        a.linkbtn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .04);
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        a.linkbtn.active {
+            background: rgba(59, 130, 246, .16);
+            border-color: rgba(59, 130, 246, .35);
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, .015));
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card .hd {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .card .hd b {
+            font-size: 15px;
+        }
+
+        .card .bd {
+            padding: 16px 18px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .ok {
+            background: rgba(34, 197, 94, .12);
+            border-color: rgba(34, 197, 94, .35);
+        }
+
+        .bad {
+            background: rgba(239, 68, 68, .12);
+            border-color: rgba(239, 68, 68, .35);
+        }
+
+        .msg {
+            margin-top: 12px;
+            padding: 12px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, .03);
+            color: var(--muted);
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+
+        .msg.err {
+            border-color: rgba(239, 68, 68, .35);
+            background: rgba(239, 68, 68, .08);
+            color: #ffd6d6;
+        }
+
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .kv {
+            display: grid;
+            grid-template-columns: 160px 1fr;
+            gap: 8px 12px;
+        }
+
+        @media (max-width:560px) {
+            .kv {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .kv .box {
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, .02);
+        }
+
+        .kv .k {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .kv .v {
+            font-weight: 900;
+            margin-top: 4px;
+        }
+
+        .notice {
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, .10);
+            background: rgba(255, 255, 255, .02);
+        }
+
+        .notice b {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .notice .small {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.45;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="topbar">
+            <div class="brand">
+                <b>🛡 ShahSecurity</b>
+                <span>Account security</span>
+            </div>
+            <div class="right">
+                <span class="pill" id="who">—</span>
+                <button class="btn danger" onclick="logout()">Выйти</button>
+            </div>
+        </div>
+
+        <!-- Меню: у USER только "Главная". У ADMIN добавятся SOC/Users/Logs -->
+        <div class="nav">
+            <a class="linkbtn active" href="/user.html">🏠 Главная</a>
+            <a class="linkbtn" id="navSoc" href="/admin.html">🛡 SOC Console</a>
+            <a class="linkbtn" id="navUsers" href="/users.html">👥 Пользователи</a>
+            <a class="linkbtn" id="navLogs" href="/logs.html">📜 Логи</a>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <div class="hd">
+                    <b>Identity & Access</b>
+                    <div style="display:flex;gap:10px;align-items:center;">
+                        <span class="pill">Role: <b id="roleBadge" style="color:var(--text)">—</b></span>
+                        <button class="btn" onclick="refresh()">Обновить</button>
+                    </div>
+                </div>
+                <div class="bd">
+                    <div class="kv">
+                        <div class="box">
+                            <div class="k">User ID</div>
+                            <div class="v mono" id="pId">—</div>
+                        </div>
+                        <div class="box">
+                            <div class="k">Username</div>
+                            <div class="v mono" id="pUsername">—</div>
+                        </div>
+                        <div class="box">
+                            <div class="k">Role</div>
+                            <div class="v mono" id="pRole">—</div>
+                        </div>
+                        <div class="box">
+                            <div class="k">Account status</div>
+                            <div class="v" id="pStatus">—</div>
+                        </div>
+                        <div class="box">
+                            <div class="k">Last login</div>
+                            <div class="v mono" id="pLastLogin">—</div>
+                        </div>
+                        <div class="box">
+                            <div class="k">Failed attempts</div>
+                            <div class="v mono" id="pFailed">—</div>
+                        </div>
+                    </div>
+
+                    <!-- Сообщение: для USER — общая подсказка, без логов -->
+                    <div class="notice" id="userNotice">
+                        <b>Рекомендации безопасности</b>
+                        <div class="small">
+                            • Не вводите PIN повторно после ошибки — возможна блокировка после 3 попыток.<br />
+                            • Используйте уникальный PIN и не передавайте его третьим лицам.<br />
+                            • При подозрительной активности обратитесь к администратору (SOC Console).
+                        </div>
+                    </div>
+
+                    <div class="msg" id="msg" style="margin-top:14px;">—</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getAuth() {
+            return {
+                username: localStorage.getItem("auth_username") || "",
+                role: (localStorage.getItem("auth_role") || "").toUpperCase()
+            };
+        }
+        function setAuth(username, role) {
+            localStorage.setItem("auth_username", username || "");
+            localStorage.setItem("auth_role", (role || "").toUpperCase());
+        }
+        function clearAuth() {
+            localStorage.removeItem("auth_username");
+            localStorage.removeItem("auth_role");
+        }
+        function logout() {
+            clearAuth();
+            location.href = "/index.html";
+        }
+        function fmtTs(ts) {
+            if (!ts) return "-";
+            const s = ts.replace("T", " ");
+            return s.length > 19 ? s.substring(0, 19) : s;
+        }
+
+        async function fetchJson(url) {
+            const r = await fetch(url);
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return await r.json();
+        }
+
+        const whoEl = document.getElementById("who");
+        const navSoc = document.getElementById("navSoc");
+        const navUsers = document.getElementById("navUsers");
+        const navLogs = document.getElementById("navLogs");
+        const roleBadge = document.getElementById("roleBadge");
+
+        const pUsername = document.getElementById("pUsername");
+        const pRole = document.getElementById("pRole");
+        const pStatus = document.getElementById("pStatus");
+        const pLastLogin = document.getElementById("pLastLogin");
+        const pFailed = document.getElementById("pFailed");
+        const pId = document.getElementById("pId");
+        const msgEl = document.getElementById("msg");
+
+        function setMenu(role) {
+            const a = getAuth();
+            if (!a.username) {
+                whoEl.textContent = "Не авторизован";
+                navSoc.style.display = "none";
+                navUsers.style.display = "none";
+                navLogs.style.display = "none";
+                roleBadge.textContent = "—";
+                return;
+            }
+            whoEl.textContent = a.username + (role ? ` (${role})` : "");
+            roleBadge.textContent = role || "USER";
+
+            // ВАЖНО: USER не видит админские разделы
+            const isAdmin = (role === "ADMIN");
+            navSoc.style.display = isAdmin ? "" : "none";
+            navUsers.style.display = isAdmin ? "" : "none";
+            navLogs.style.display = isAdmin ? "" : "none";
+        }
+
+        async function load() {
+            const a = getAuth();
+            if (!a.username) {
+                location.href = "/index.html";
+                return;
+            }
+
+            msgEl.textContent = "Загрузка…";
+            msgEl.classList.remove("err");
+
+            const users = await fetchJson("/api/users");
+            const u = users.find(x => (x.username || "").toLowerCase() === a.username.toLowerCase());
+            if (!u) {
+                msgEl.textContent = "Пользователь не найден в /api/users. Перезайдите.";
+                msgEl.classList.add("err");
+                return;
+            }
+
+            const role = String(u.role || "USER").toUpperCase();
+            setAuth(a.username, role);
+            setMenu(role);
+
+            pId.textContent = u.id ?? "-";
+            pUsername.textContent = u.username || "-";
+            pRole.textContent = role;
+            pStatus.innerHTML = u.blocked ? '<span class="badge bad">BLOCKED</span>' : '<span class="badge ok">ACTIVE</span>';
+            pLastLogin.textContent = fmtTs(u.lastLogin);
+            pFailed.textContent = u.failedAttempts ?? 0;
+        }
+
+        async function refresh() {
+            try { await load(); }
+            catch (e) {
+                msgEl.textContent = "Ошибка: " + String(e);
+                msgEl.classList.add("err");
+            }
+        }
+
+        refresh();
+    </script>
+</body>
+
+</html>

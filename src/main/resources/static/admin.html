@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ShahSecurity — SOC Console</title>
+    <style>
+        :root {
+            --bg: #0b1220;
+            --line: rgba(255, 255, 255, .08);
+            --text: #e8eefc;
+            --muted: rgba(232, 238, 252, .7);
+            --shadow: 0 20px 60px rgba(0, 0, 0, .45);
+            --radius: 18px;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background:
+                radial-gradient(1200px 600px at 50% 15%, rgba(59, 130, 246, .18), transparent 60%),
+                radial-gradient(900px 500px at 20% 70%, rgba(34, 197, 94, .10), transparent 60%),
+                radial-gradient(900px 500px at 80% 70%, rgba(239, 68, 68, .10), transparent 60%),
+                var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 1100px;
+            margin: 36px auto;
+            padding: 0 18px 60px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .brand {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .brand b {
+            font-size: 18px;
+        }
+
+        .brand span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .right {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .03);
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .btn {
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, .04);
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 800;
+            transition: .15s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            border-color: rgba(255, 255, 255, .18);
+        }
+
+        .btn.primary {
+            background: rgba(59, 130, 246, .14);
+        }
+
+        .btn.danger {
+            background: rgba(239, 68, 68, .14);
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 12px 0 18px;
+        }
+
+        a.linkbtn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .04);
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        a.linkbtn.active {
+            background: rgba(59, 130, 246, .16);
+            border-color: rgba(59, 130, 246, .35);
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, .015));
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card .hd {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .card .hd b {
+            font-size: 15px;
+        }
+
+        .card .bd {
+            padding: 16px 18px;
+        }
+
+        .msg {
+            margin-top: 12px;
+            padding: 12px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, .03);
+            color: var(--muted);
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+
+        .msg.err {
+            border-color: rgba(239, 68, 68, .35);
+            background: rgba(239, 68, 68, .08);
+            color: #ffd6d6;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .ok {
+            background: rgba(34, 197, 94, .12);
+            border-color: rgba(34, 197, 94, .35);
+        }
+
+        .warn {
+            background: rgba(245, 158, 11, .12);
+            border-color: rgba(245, 158, 11, .35);
+        }
+
+        .bad {
+            background: rgba(239, 68, 68, .12);
+            border-color: rgba(239, 68, 68, .35);
+        }
+
+        .kpis {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .kpi {
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .03);
+        }
+
+        .kpi .t {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .kpi .v {
+            font-size: 22px;
+            font-weight: 1000;
+            margin-top: 6px;
+        }
+
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1.2fr .8fr;
+            gap: 14px;
+        }
+
+        @media (max-width:900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        label {
+            font-size: 12px;
+            color: var(--muted);
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            background: rgba(0, 0, 0, .25);
+            border: 1px solid rgba(255, 255, 255, .10);
+            color: var(--text);
+            padding: 12px 12px;
+            border-radius: 12px;
+            outline: none;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th,
+        td {
+            padding: 10px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, .07);
+            vertical-align: top;
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 800;
+            text-align: left;
+            font-size: 12px;
+            letter-spacing: .02em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="topbar">
+            <div class="brand">
+                <b>🛡 ShahSecurity</b>
+                <span>SOC console</span>
+            </div>
+            <div class="right">
+                <span class="pill" id="who">—</span>
+                <button class="btn danger" onclick="logout()">Выйти</button>
+            </div>
+        </div>
+
+        <div class="nav">
+            <a class="linkbtn" href="/user.html">🏠 Главная</a>
+            <a class="linkbtn active" href="/admin.html">🛡 SOC Console</a>
+            <a class="linkbtn" href="/users.html">👥 Пользователи</a>
+            <a class="linkbtn" href="/logs.html">📜 Логи</a>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <div class="hd">
+                    <b>Быстрые действия</b>
+                    <span class="muted" style="font-size:12px;">только ADMIN</span>
+                </div>
+                <div class="bd">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <div>
+                            <label>Пользователь (username)</label>
+                            <input id="qUser" placeholder="например: ivan" />
+                        </div>
+                        <div>
+                            <label>Действия</label>
+                            <div class="actions" style="margin-top:0;">
+                                <button class="btn primary" onclick="lookupUser()">Найти</button>
+                                <button class="btn danger" onclick="blockUser()">Block</button>
+                                <button class="btn" onclick="unblockUser()">Unblock</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="msg" id="out" style="margin-top:12px;">—</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="hd">
+                    <b>Сводка</b>
+                    <button class="btn" onclick="loadKpi(); loadFeed();">Обновить</button>
+                </div>
+                <div class="bd">
+                    <div class="kpis">
+                        <div class="kpi">
+                            <div class="t">Пользователей</div>
+                            <div class="v mono" id="kUsers">—</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="t">Заблокировано</div>
+                            <div class="v mono" id="kBlocked">—</div>
+                        </div>
+                    </div>
+
+                    <div style="height:12px"></div>
+                    <div class="muted" style="font-size:12px;">Последние события (20)</div>
+                    <div style="height:10px"></div>
+
+                    <div style="max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:16px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width:160px">Time</th>
+                                    <th style="width:70px">UserId</th>
+                                    <th style="width:120px">Event</th>
+                                    <th style="width:120px">Result</th>
+                                </tr>
+                            </thead>
+                            <tbody id="feed"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getAuth() {
+            return {
+                username: localStorage.getItem("auth_username") || "",
+                role: (localStorage.getItem("auth_role") || "").toUpperCase()
+            };
+        }
+        function clearAuth() {
+            localStorage.removeItem("auth_username");
+            localStorage.removeItem("auth_role");
+        }
+        function logout() {
+            clearAuth();
+            location.href = "/index.html";
+        }
+        function fmtTs(ts) {
+            if (!ts) return "-";
+            const s = ts.replace("T", " ");
+            return s.length > 19 ? s.substring(0, 19) : s;
+        }
+        function badge(result) {
+            const s = (result || "").toUpperCase();
+            if (s === "SUCCESS") return '<span class="badge ok">SUCCESS</span>';
+            if (s === "FAIL" || s === "FAILED") return '<span class="badge bad">FAIL</span>';
+            if (s === "BLOCKED") return '<span class="badge bad">BLOCKED</span>';
+            if (s === "ATTEMPT") return '<span class="badge warn">ATTEMPT</span>';
+            return '<span class="badge">' + (s || "-") + '</span>';
+        }
+        async function fetchJson(url) {
+            const r = await fetch(url);
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return await r.json();
+        }
+        async function fetchText(url, method = "POST") {
+            const r = await fetch(url, { method });
+            const t = await r.text();
+            return { ok: r.ok, status: r.status, text: t };
+        }
+
+        const whoEl = document.getElementById("who");
+        const outEl = document.getElementById("out");
+        const qUser = document.getElementById("qUser");
+        const feed = document.getElementById("feed");
+        const kUsers = document.getElementById("kUsers");
+        const kBlocked = document.getElementById("kBlocked");
+
+        function ensureAdmin() {
+            const a = getAuth();
+            if (!a.username) { location.href = "/index.html"; return null; }
+            whoEl.textContent = a.username + (a.role ? ` (${a.role})` : "");
+            if (a.role !== "ADMIN") { location.href = "/user.html"; return null; }
+            return a;
+        }
+
+        async function lookupUser() {
+            const a = ensureAdmin(); if (!a) return;
+            const username = (qUser.value || "").trim();
+            if (!username) { outEl.textContent = "Введите username."; outEl.classList.add("err"); return; }
+            outEl.classList.remove("err");
+
+            const list = await fetchJson("/api/users");
+            const u = list.find(x => (x.username || "").toLowerCase() === username.toLowerCase());
+            if (!u) { outEl.textContent = "Пользователь не найден."; outEl.classList.add("err"); return; }
+
+            const role = String(u.role || "").toUpperCase();
+            const isAdmin = role === "ADMIN";
+            outEl.textContent =
+                `Найден пользователь:
+- id: ${u.id}
+- username: ${u.username}
+- role: ${role}
+- blocked: ${u.blocked}
+- failedAttempts: ${u.failedAttempts}
+- lastLogin: ${fmtTs(u.lastLogin)}
+
+${isAdmin ? "⚠ ADMIN нельзя блокировать." : ""}`;
+        }
+
+        async function blockUser() {
+            const a = ensureAdmin(); if (!a) return;
+            const username = (qUser.value || "").trim();
+            if (!username) { outEl.textContent = "Введите username."; outEl.classList.add("err"); return; }
+            const pin = prompt("Введите PIN админа:");
+            if (pin === null) return;
+
+            const p = new URLSearchParams({ adminUsername: a.username, adminPin: pin, username });
+            const res = await fetchText("/api/admin/block?" + p.toString(), "POST");
+            outEl.textContent = res.text;
+            res.ok ? outEl.classList.remove("err") : outEl.classList.add("err");
+            await loadKpi(); await loadFeed();
+        }
+
+        async function unblockUser() {
+            const a = ensureAdmin(); if (!a) return;
+            const username = (qUser.value || "").trim();
+            if (!username) { outEl.textContent = "Введите username."; outEl.classList.add("err"); return; }
+            const pin = prompt("Введите PIN админа:");
+            if (pin === null) return;
+
+            const p = new URLSearchParams({ adminUsername: a.username, adminPin: pin, username });
+            const res = await fetchText("/api/admin/unblock?" + p.toString(), "POST");
+            outEl.textContent = res.text;
+            res.ok ? outEl.classList.remove("err") : outEl.classList.add("err");
+            await loadKpi(); await loadFeed();
+        }
+
+        async function loadKpi() {
+            try {
+                const list = await fetchJson("/api/users");
+                kUsers.textContent = list.length;
+                kBlocked.textContent = list.filter(u => u.blocked).length;
+            } catch (e) {
+                kUsers.textContent = "—"; kBlocked.textContent = "—";
+            }
+        }
+
+        async function loadFeed() {
+            try {
+                const logs = await fetchJson("/api/logs");
+                const last = logs.slice(-20);
+                feed.innerHTML = last.map(x => `
+          <tr>
+            <td class="mono">${fmtTs(x.timestamp)}</td>
+            <td class="mono" style="color:var(--muted)">${x.userId ?? "-"}</td>
+            <td class="mono">${x.eventType || "-"}</td>
+            <td>${badge(x.result)}</td>
+          </tr>
+        `).join("");
+            } catch (e) {
+                feed.innerHTML = '<tr><td colspan="4" style="color:var(--muted)">Не удалось загрузить логи</td></tr>';
+            }
+        }
+
+        (function init() {
+            const a = ensureAdmin(); if (!a) return;
+            outEl.textContent = "Введите username и используйте действия.";
+            loadKpi(); loadFeed();
+            setInterval(loadFeed, 5000);
+        })();
+    </script>
+</body>
+
+</html>
