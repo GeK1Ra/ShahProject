@@ -1,112 +1,154 @@
 # Security System
 
-Spring Boot backend project for authentication, user management and access logging.
+Backend project built with Spring Boot for user authentication, access logging and administration.
 
 ---
 
 # Tech Stack
 
-- Java 17
-- Spring Boot
-- Spring Data JPA
-- Maven
-- H2 / PostgreSQL
-- REST API
-- Postman
-
----
-
-# Features
-
-- User authentication with PIN
-- Access logging system
-- Admin user management
-- Block / unblock users
-- DTO mapping
-- Validation
-- Global exception handling
-- RESTful API design
-- Pagination and sorting
-- Filtering and searching
+Java 17  
+Spring Boot  
+Spring Data JPA  
+Maven  
+H2 / PostgreSQL  
+REST API  
+Postman  
 
 ---
 
 # Project Structure
 
 ```text
-security-system
-│
-├── src
-│   └── main
-│       ├── java/com/shahsecurity/securitysystem
-│       │   ├── controller
-│       │   ├── dto
-│       │   │   ├── request
-│       │   │   └── response
-│       │   ├── exception
-│       │   ├── mapper
-│       │   ├── model
-│       │   ├── repository
-│       │   ├── service
-│       │   ├── spec
-│       │   └── ShahsecuritySystemApplication.java
-│       │
-│       └── resources
-│           ├── static
-│           └── application.properties
-│
-├── mvnw
-├── mvnw.cmd
-├── pom.xml
-├── HELP.md
-└── README.md
+
+src
+└─ main
+├─ java/com/shahsecurity/securitysystem
+│ ├─ controller
+│ ├─ dto
+│ │ ├─ request
+│ │ └─ response
+│ ├─ exception
+│ ├─ mapper
+│ ├─ model
+│ ├─ repository
+│ ├─ service
+│ ├─ spec
+│ └─ ShahsecuritySystemApplication.java
+└─ resources
+└─ application.properties
 ```
-Requirements
+
+---
+
+# Features
+
+DTO mapping  
+Validation  
+Global exception handling  
+RESTful API design  
+Pagination and sorting  
+Filtering and searching  
+User authentication  
+Access logging  
+Admin block and unblock actions  
+
+---
+
+# Requirements
 
 Before running the project install:
 
-Java 17
-
-IntelliJ IDEA (recommended)
-
-Postman
+Java 17  
+IntelliJ IDEA (recommended)  
+Postman  
 
 Optional:
 
 PostgreSQL
 
-Run Project
-Run with IntelliJ
+---
+
+# Run Project
+
+## Option 1 (IntelliJ IDEA)
 
 Open file
 
+
 ShahsecuritySystemApplication.java
 
-Click Run.
 
-Run with Maven
+Click **Run**.
+
+---
+
+## Option 2 (Maven)
+
+Run command:
+
+
 mvn spring-boot:run
 
-Application starts on
+
+Application will start on
+
 
 http://localhost:8080
-Default Admin
+
+
+---
+
+# Default Admin
+
+
 username: admin
 pin: 9999
-API Endpoints
-Login
+
+
+---
+
+# API Endpoints
+
+## Login
+
+
 POST /api/login?username=admin&pin=9999
-Logout
+
+
+---
+
+## Logout
+
+
 POST /api/logout
-Current User
+
+
+---
+
+## Current user
+
+
 GET /api/me
-Users
-Basic endpoint
+
+
+---
+
+## Users
+
+Old endpoint:
+
+
 GET /api/users
-Pagination / filtering endpoint
+
+
+REST endpoint with pagination / filtering / sorting:
+
+
 GET /api/v2/users?page=0&size=5&sort=username,asc
 
-Available parameters
+
+Available parameters:
+
 
 page
 size
@@ -115,20 +157,37 @@ q
 role
 blocked
 
-Example search
+
+Example search:
+
 
 GET /api/v2/users?q=admin
 
-Example filter
+
+Example filter:
+
 
 GET /api/v2/users?role=ADMIN
-Logs
-Basic endpoint
+
+
+---
+
+# Logs
+
+Old endpoint:
+
+
 GET /api/logs
-Pagination endpoint
+
+
+REST endpoint:
+
+
 GET /api/v2/logs?page=0&size=10&sort=timestamp,desc
 
-Available filters
+
+Available filters:
+
 
 userId
 eventType
@@ -137,34 +196,58 @@ ip
 from
 to
 
-Example
+
+Example:
+
 
 GET /api/v2/logs?eventType=LOGIN
-Admin Actions
-Block user
-POST /api/admin/block?adminPin=9999&username=ivan
-Unblock user
-POST /api/admin/unblock?adminPin=9999&username=ivan
-Validation
 
-Validation implemented using:
+
+---
+
+# Admin Actions
+
+## Block user
+
+
+POST /api/admin/block?adminPin=9999&username=ivan
+
+
+---
+
+## Unblock user
+
+
+POST /api/admin/unblock?adminPin=9999&username=ivan
+
+
+---
+
+# Validation
+
+DTO validation implemented with:
+
 
 @NotBlank
 @Pattern
 @Valid
 
-Example rule:
+
+Example rules:
 
 PIN must contain exactly 4 digits.
 
-Error Handling
+---
 
-Global exception handling implemented with:
+# Error Handling
 
-ApiException
+Global exception handler:
+
+
 GlobalExceptionHandler
 
-Example error response
+
+Example error response:
 
 {
   "timestamp": "2026-03-11T12:00:00",
@@ -174,15 +257,15 @@ Example error response
 }
 Database
 
-Project supports:
+Project can work with:
 
-H2
+H2 database (default)
 
-Used for local development.
+or
 
 PostgreSQL
 
-Example database creation
+Example PostgreSQL database creation:
 
 CREATE DATABASE securitydb;
 Postman Testing
